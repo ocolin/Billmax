@@ -119,9 +119,10 @@ class HTTP
         }
 
         if( $method === 'PATCH' AND $autoGet === true ) {
-            $body['generation'] = $this->fetchGeneration(
-                path: $path, query: $query
-            );
+            $get = $this->sendWithRetry( path: $path, method: 'GET', query: $query  );
+            if( $get->status !== 200 ) { return $get; }
+
+            $body['generation'] = self::extractGeneration( response: $get );
         }
 
         return $this->sendWithRetry(
@@ -183,21 +184,21 @@ class HTTP
     /**
      * Fetch the generation date/time from an object.
      *
-     * @param string $path URI path on API server.
-     * @param array<string, string|int|float|bool> $query HTTP query parameters.
+     * @param Response $response Response object to get generation from.
      * @return string Object generation value.
-     * @throws ApiException|AuthException|CacheException
+     * @throws ApiException
      */
-    private function fetchGeneration( string $path, array $query ) : string
+    private static function extractGeneration( Response $response ) : string
     {
-        $get = $this->sendWithRetry( path: $path, method: 'GET', query: $query  );
-
-        if( !self::hasValidGeneration( body: $get->body )) {
-            throw new ApiException( message: 'No generation found.' );
+        if( !self::hasValidGeneration( body: $response->body )) {
+            throw new ApiException(
+                message: "No generation found in response (status {$response->status}, "
+                . "body: " . gettype( $response->body ) . ")."
+            );
         }
 
         // @phpstan-ignore-next-line
-        return $get->body[0]->generation;
+        return $response->body[0]->generation;
     }
 
 
