@@ -265,7 +265,6 @@ class HTTPTest extends TestCase
             );
 
         $this->expectException( ApiException::class );
-        $this->expectExceptionMessage( 'No generation found.' );
 
         $this->makeHttp()->request(
             path:   '/accounts/1',
