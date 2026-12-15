@@ -117,7 +117,6 @@ class HTTPTest extends TestCase
         $http = $this->makeHttp();
         $reflection = new \ReflectionClass( $http );
         $property = $reflection->getProperty( 'auth' );
-        $property->setAccessible( true );
         $property->setValue( $http, $mockAuth );
 
         $response = $http->request( path: '/accounts/1' );
